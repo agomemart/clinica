@@ -1,9 +1,11 @@
 package com.example.clinica.repository;
 
+import java.util.List;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.example.clinica.model.Medicamento;
 
 public interface MedicamentoRepository extends JpaRepository<Medicamento, Long> {
-    
+    List<Medicamento> findByNombreContainingIgnoreCase(String texto);
 }
