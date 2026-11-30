@@ -1,0 +1,110 @@
+@startuml veterinaria
+title Modelo 04 - Clínica veterinaria\n(nivel intermedio)
+
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor<<Entity>> #F3E5F5
+  BorderColor #555555
+}
+hide empty methods
+hide circle
+
+class Propietario <<Entity>> {
+  id : Long [PK]
+  dni : String [UQ][NN]
+  nombre : String [NN]
+  apellidos : String [NN]
+  telefono : String [NN]
+  email : String
+}
+
+class Mascota <<Entity>> {
+  id : Long [PK]
+  nombre : String [NN]
+  especie : Especie [NN]
+  raza : String
+  fechaNacimiento : LocalDate
+  numeroChip : String [UQ]
+  peso : Double
+}
+
+class HistorialClinico <<Entity>> {
+  id : Long [PK]
+  fechaApertura : LocalDate [NN]
+  alergias : String
+  observaciones : String
+}
+
+class Veterinario <<Entity>> {
+  id : Long [PK]
+  numColegiado : String [UQ][NN]
+  nombre : String [NN]
+  apellidos : String [NN]
+}
+
+class Especialidad <<Entity>> {
+  id : Long [PK]
+  nombre : String [UQ][NN]
+}
+
+class Cita <<Entity>> {
+  id : Long [PK]
+  fechaHora : LocalDateTime [NN]
+  motivo : String [NN]
+  estado : EstadoCita [NN]
+  diagnostico : String
+  precio : BigDecimal
+}
+
+class Medicamento <<Entity>> {
+  id : Long [PK]
+  nombre : String [UQ][NN]
+  principioActivo : String [NN]
+  precio : BigDecimal [NN]
+}
+
+class Tratamiento <<Entity>> {
+  id : Long [PK]
+  dosis : String [NN]
+  frecuencia : String [NN]
+  duracionDias : Integer [NN]
+}
+
+enum Especie {
+  PERRO
+  GATO
+  AVE
+  ROEDOR
+  REPTIL
+  OTRO
+}
+
+enum EstadoCita {
+  PROGRAMADA
+  REALIZADA
+  CANCELADA
+  NO_PRESENTADO
+}
+
+Propietario "1" -- "0..*" Mascota : es dueño de >
+Mascota "1" -- "1" HistorialClinico : tiene >
+Mascota "1" -- "0..*" Cita : acude a >
+Veterinario "1" -- "0..*" Cita : atiende >
+Veterinario "0..*" -- "0..*" Especialidad : tiene >
+Cita "1" *-- "0..*" Tratamiento : prescribe >
+Tratamiento "0..*" -- "1" Medicamento : usa >
+
+Mascota ..> Especie
+Cita ..> EstadoCita
+
+note right of HistorialClinico
+  Comparte clave primaria con Mascota
+  (@OneToOne + @MapsId):
+  historial.id == mascota.id
+end note
+
+legend right
+  [PK] clave primaria   [UQ] único   [NN] no nulo
+endlegend
+
+@enduml
