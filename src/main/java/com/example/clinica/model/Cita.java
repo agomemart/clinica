@@ -54,6 +54,16 @@ public class Cita {
     public Cita() {
     }
 
+    public void addTratamiento(Tratamiento tratamiento) {
+        tratamientos.add(tratamiento);
+        tratamiento.setCita(this);
+    }
+
+    public void removeTratamiento(Tratamiento tratamiento) {
+        tratamientos.remove(tratamiento);
+        tratamiento.setCita(null);
+    }
+
     public long getId() {
         return id;
     }

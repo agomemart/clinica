@@ -9,4 +9,6 @@ import com.example.clinica.model.EstadoCita;
 
 public interface CitaRepository extends JpaRepository<Cita, Long> {
     List<Cita> findByEstado(EstadoCita estado);
+
+    
 }
