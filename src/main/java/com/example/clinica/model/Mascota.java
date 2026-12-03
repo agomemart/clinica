@@ -27,6 +27,9 @@ public class Mascota {
     private long id;
     @Column(nullable = false)
     private String nombre;
+    // ===== ENUM =====
+    // Sin @Enumerated se guardaría el número de posición (0, 1, 2...) y cambiar el orden del enum
+    // estropearía los datos. Con EnumType.STRING se guarda el texto: "PERRO", "GATO"...
     @Enumerated(EnumType.STRING)
     private Especie especie;
     private String raza;
@@ -34,11 +37,15 @@ public class Mascota {
     @Column(unique = true)
     private String numeroChip;
     private double peso;
+    // LAZY: al cargar la mascota NO se carga el propietario hasta que se use (ver demo de carga perezosa)
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "propietario_id", nullable = false)
     private Propietario propietario;
+    // Lado inverso: la clave foránea está en Cita.mascota, por eso lleva mappedBy
     @OneToMany(mappedBy = "mascota")
     private List<Cita> citas = new ArrayList<>();
+    // Lado inverso del 1:1: el lado propietario (con @MapsId) es HistorialClinico.mascota.
+    // cascade = ALL: al guardar la mascota se guarda también su historial.
     @OneToOne(mappedBy = "mascota", cascade = CascadeType.ALL, orphanRemoval = true)
     private HistorialClinico historial;
 

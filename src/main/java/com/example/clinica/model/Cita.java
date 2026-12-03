@@ -28,18 +28,29 @@ public class Cita {
     @Column(nullable = false)
     private LocalDateTime fechaHora;
     private String motivo;
+    // ENUM guardado como texto: "PROGRAMADA", "REALIZADA"... (ver explicación en Mascota.especie)
     @Enumerated(EnumType.STRING)
     private EstadoCita estado;
     @Column(length = 1000)
     private String diagnostico;
     @Column(precision = 10, scale = 2)
     private BigDecimal precio;
+    // ===== CARGA PEREZOSA (LAZY) =====
+    // Al leer una cita, JPA NO consulta la mascota ni el veterinario: pone un "proxy" vacío.
+    // Los datos se piden a la BD solo cuando se usan, y solo si la sesión sigue abierta.
+    // Si se usan después (sesión cerrada) salta LazyInitializationException.
+    // La solución es traerlos en la misma consulta con JOIN FETCH (ver CitaRepository).
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "mascota_id", nullable = false)
     private Mascota mascota;
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "veterinario_id", nullable = false)
     private Veterinario veterinario;
+    // @OneToMany(cascade = ALL, orphanRemoval = true) =====
+    // cascade = ALL: las operaciones sobre la cita (guardar, borrar...) se propagan a sus tratamientos.
+    //                Con guardar la cita se guardan sus tratamientos, sin llamar a un repositorio de Tratamiento.
+    // orphanRemoval = true: si quitamos un tratamiento de la lista, se BORRA de la BD (queda "huérfano").
+    // Tiene sentido porque un tratamiento no existe sin su cita (composición).
     @OneToMany(mappedBy = "cita", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Tratamiento> tratamientos = new ArrayList<>();
 

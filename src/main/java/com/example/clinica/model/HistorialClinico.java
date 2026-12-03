@@ -14,12 +14,17 @@ import jakarta.persistence.Table;
 @Entity
 @Table(name = "historiales")
 public class HistorialClinico {
+    // El id NO se genera: es el mismo número que el id de su mascota (clave primaria compartida)
     @Id
     private long id;
     private LocalDate fechaApertura;
     private String alergias;
     @Column(length = 1000)
     private String observaciones;
+    // ===== @MapsId =====
+    // @MapsId copia el id de la mascota en el @Id de este historial.
+    // Resultado: la tabla "historiales" tiene UNA sola columna (mascota_id) que es a la vez PK y FK,
+    // y por eso una mascota solo puede tener un historial.
     @OneToOne(fetch = FetchType.LAZY)
     @MapsId
     @JoinColumn(name = "mascota_id")

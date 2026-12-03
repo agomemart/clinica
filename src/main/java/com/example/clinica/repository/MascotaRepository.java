@@ -10,7 +10,9 @@ import com.example.clinica.model.Especie;
 import com.example.clinica.model.Mascota;
 
 public interface MascotaRepository extends JpaRepository<Mascota, Long> {
+
     List<Mascota> findByPropietarioId(long propietarioId);
+
     List<Mascota> findByEspecie(Especie especie);
 
     @Query("SELECT m FROM Mascota m WHERE LOWER(m.nombre) LIKE LOWER(CONCAT('%', :texto, '%')) ORDER BY m.nombre")
